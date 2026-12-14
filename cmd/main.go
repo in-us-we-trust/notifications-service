@@ -174,20 +174,26 @@ func (p *Processor) process(ctx context.Context, msg rabbit.Message) error {
 		return fmt.Errorf("failed to get contacts for device %s: %w", content.DeviceID, err)
 	}
 
-	owners := users.Owners(contacts)
+	// Las alertas de peligro van a todos los contactos del dispositivo. Las sugerencias de
+	// persona desconocida solo a los dueños, que son quienes pueden confirmarla.
+	recipients := contacts
+	if content.Type == rabbit.QueueUnknownPerson {
+		recipients = users.Owners(contacts)
+	}
+
 	p.logger.Info("sending notifications",
 		"type", content.Type,
 		"deviceId", content.DeviceID,
-		"owners", len(owners),
+		"recipients", len(recipients),
 		"contacts", len(contacts),
 	)
-	if len(owners) == 0 {
+	if len(recipients) == 0 {
 		return nil
 	}
 
 	sendEmail := content.Type != rabbit.QueueUnknownPerson
 
-	for _, user := range owners {
+	for _, user := range recipients {
 		if len(user.NotificationTokens) == 0 {
 			if !sendEmail {
 				p.logger.Info("suggestion skipped, owner has no push token",

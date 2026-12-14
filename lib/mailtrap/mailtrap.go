@@ -40,7 +40,7 @@ func NewMailTrapClient(conf Config) (*Client, error) {
 
 func (o *Client) Send(email, subject, body string) error {
 	message := gomail.NewMessage()
-	message.SetHeader("From", fmt.Sprintf("%s <%s>", "Vigil-IA", o.Config.FromEmail))
+	message.SetHeader("From", fmt.Sprintf("%s <%s>", "Hogar Seguro", o.Config.FromEmail))
 	message.SetHeader("To", email)
 	message.SetHeader("Subject", subject)
 	message.AddAlternative("text/html", body)
@@ -56,7 +56,7 @@ func (o *Client) Send(email, subject, body string) error {
 
 func (o *Client) SendBulk(emails []string, subject, body string) error {
 	message := gomail.NewMessage()
-	message.SetHeader("From", fmt.Sprintf("%s <%s>", "Vigil-IA", o.Config.FromEmail))
+	message.SetHeader("From", fmt.Sprintf("%s <%s>", "Hogar Seguro", o.Config.FromEmail))
 	message.SetHeader("Bcc", emails...)
 	message.SetHeader("Subject", subject)
 	message.AddAlternative("text/html", body)
