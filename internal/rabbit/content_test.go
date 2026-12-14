@@ -6,6 +6,7 @@ func TestIntruderContentUsesMessageAsIs(t *testing.T) {
 	body := []byte(`{
 		"severity": "high",
 		"tags": ["danger", "doorbell"],
+		"trackId": "track-1",
 		"deviceId": "dev-1",
 		"time": "2026-10-04T22:00:00Z",
 		"title": "Peligro detectado",
@@ -45,8 +46,21 @@ func TestIntruderContentUsesMessageAsIs(t *testing.T) {
 	if content.Data["time"] != "2026-10-04T22:00:00Z" {
 		t.Fatalf("time = %q", content.Data["time"])
 	}
+	if content.Data["trackId"] != "track-1" {
+		t.Fatalf("trackId = %q", content.Data["trackId"])
+	}
 	if content.PersonID != "" {
 		t.Fatalf("personId = %q", content.PersonID)
+	}
+}
+
+func TestIntruderWithoutTrackIDOmitsIt(t *testing.T) {
+	content, err := ContentFrom(QueueIntruder, []byte(`{"deviceId": "dev-1", "title": "t", "message": "m"}`))
+	if err != nil {
+		t.Fatalf("ContentFrom: %v", err)
+	}
+	if _, ok := content.Data["trackId"]; ok {
+		t.Fatalf("trackId should be absent, got %q", content.Data["trackId"])
 	}
 }
 

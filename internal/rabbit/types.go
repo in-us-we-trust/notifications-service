@@ -45,6 +45,7 @@ func (m *Message) Nack(requeue bool) error {
 type Notification struct {
 	Severity string    `json:"severity"`
 	Tags     []string  `json:"tags"`
+	TrackID  string    `json:"trackId,omitempty"`
 	DeviceID string    `json:"deviceId"`
 	Time     time.Time `json:"time"`
 	Title    string    `json:"title"`

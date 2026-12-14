@@ -42,6 +42,9 @@ func (n Notification) pushContent() (PushContent, error) {
 	if n.Severity != "" {
 		data["severity"] = n.Severity
 	}
+	if n.TrackID != "" {
+		data["trackId"] = n.TrackID
+	}
 	if len(n.Tags) > 0 {
 		encoded, err := json.Marshal(n.Tags)
 		if err != nil {
